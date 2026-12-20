@@ -16,7 +16,8 @@ npm run dev
 npm run test:unit   # renders every template in every theme and decodes it
 ```
 
-`npm run build` and the end-to-end tests need [Bun](https://bun.com), because the project uses `adapter-bun`.
+`npm run build` writes a static site to `build/`. `npm run deploy` builds it and publishes it to
+[qr.nasi.work](https://qr.nasi.work) on Cloudflare, using `wrangler.jsonc`.
 
 ## Where things are
 

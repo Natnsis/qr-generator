@@ -1,0 +1,8 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "qr-generator",
+	"compatibility_date": "2026-12-20",
+	"assets": { "directory": "./build", "not_found_handling": "404-page" },
+	"routes": [{ "pattern": "qr.nasi.work", "custom_domain": true }],
+	"workers_dev": false
+}
