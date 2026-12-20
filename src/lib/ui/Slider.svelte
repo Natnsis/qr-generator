@@ -1,12 +1,14 @@
 <script lang="ts">
+	import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon';
+
 	type Props = {
 		label: string;
 		value: number;
 		min: number;
 		max: number;
 		step?: number;
-		/** Where double-clicking the label returns to. */
-		initial?: number;
+		/** The default, restored by the reset button. */
+		initial: number;
 		/** Shown value = stored value × scale. */
 		scale?: number;
 		unit?: string;
@@ -25,6 +27,7 @@
 	}: Props = $props();
 
 	const id = $props.id();
+	const changed = $derived(Math.abs(value - initial) > step / 100);
 	const shown = $derived(Math.round(value * scale * 100) / 100);
 	const fill = $derived(((Math.min(max, Math.max(min, value)) - min) / (max - min)) * 100);
 
@@ -37,17 +40,19 @@
 
 <div class="grid gap-0.5">
 	<div class="flex items-center justify-between gap-3">
-		<label
-			for={id}
-			class="text-sm"
-			title={initial === undefined ? undefined : 'Double-click to reset'}
-			ondblclick={() => {
-				if (initial !== undefined) value = initial;
-			}}
-		>
-			{label}
-		</label>
+		<label for={id} class="text-sm">{label}</label>
 		<span class="flex items-center text-sm text-muted">
+			<button
+				type="button"
+				class="mr-0.5 grid size-7 place-items-center rounded-full hover:bg-well hover:text-ink {changed
+					? ''
+					: 'invisible'}"
+				aria-label="Reset {label}"
+				title="Reset to {Math.round(initial * scale * 100) / 100}{unit}"
+				onclick={() => (value = initial)}
+			>
+				<ArrowCounterClockwiseIcon size={15} />
+			</button>
 			<input
 				type="number"
 				aria-label="{label}, exact value"

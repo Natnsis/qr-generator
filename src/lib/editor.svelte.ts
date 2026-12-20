@@ -206,6 +206,51 @@ class Editor {
 		this.design = defaultDesign();
 		this.notify('Design reset. Undo brings it back.');
 	}
+	/** Puts one panel back to its defaults, keeping pictures, text and everything elsewhere. */
+	resetPanel(panel: Panel) {
+		const fresh = defaultDesign();
+		const d = this.design;
+		this.flush();
+		if (panel === 'templates') {
+			// Templates may move the centre image, so its place goes back too.
+			const { x, y, size, roundness } = fresh.logo;
+			this.template({ logo: { x, y, size, roundness } });
+		} else if (panel === 'shape') {
+			if (this.shapeTab === 'pattern') {
+				d.body = { ...fresh.body, paint: d.body.paint };
+				d.code = fresh.code;
+			} else if (this.shapeTab === 'corners') d.eyes = fresh.eyes;
+			else {
+				d.silhouette = fresh.silhouette;
+				d.background.margin = fresh.background.margin;
+				d.background.radius = fresh.background.radius;
+			}
+		} else if (panel === 'color') {
+			d.palette = fresh.palette;
+			d.body.paint = fresh.body.paint;
+			d.background.paint = fresh.background.paint;
+			d.background.transparent = false;
+			const { customColor, ringColor, pupilColor } = fresh.eyes;
+			Object.assign(d.eyes, { customColor, ringColor, pupilColor });
+			d.silhouette.borderColor = fresh.silhouette.borderColor;
+			d.frame.color = fresh.frame.color;
+			d.frame.textColor = d.frame.style === 'solid' ? '@paper' : '@ink';
+			const { plateColor, borderColor, ink } = fresh.logo;
+			Object.assign(d.logo, { plateColor, borderColor, ink });
+		} else if (panel === 'image') {
+			const { kind, src, ratio, icon, text } = d.logo;
+			d.logo = { ...fresh.logo, kind, src, ratio, icon, text };
+		} else if (panel === 'backdrop') {
+			const { image, ratio, margin, radius } = d.background;
+			d.background = { ...fresh.background, image, ratio, margin, radius };
+		} else if (panel === 'frame') {
+			const { style, text } = d.frame;
+			const textColor = style === 'solid' ? '@paper' : '@ink';
+			d.frame = { ...fresh.frame, style, text, textColor };
+		} else if (panel === 'download') {
+			this.output = { format: 'png', px: 1200, mm: 50, name: this.output.name };
+		}
+	}
 	saveStyle(name: string) {
 		const entry = {
 			id: crypto.randomUUID(),

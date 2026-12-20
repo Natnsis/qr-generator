@@ -440,7 +440,10 @@ export function render(payload: string, design: Design, id = 'qr'): Rendered {
 		defs.push(bg.def);
 		layers.push(`<path d="${panel}" fill="${bg.fill}"/>`);
 	}
-	if (background.image.startsWith('data:image/')) {
+	// Transparent means nothing at all behind the code; the image is kept for switching back.
+	const picture =
+		!background.transparent && background.image.startsWith('data:image/') ? background.image : '';
+	if (picture) {
 		const zoom = clamp(background.zoom, 0.2, 6);
 		const w = inside * zoom;
 		const h = innerH * zoom;
@@ -454,7 +457,7 @@ export function render(payload: string, design: Design, id = 'qr'): Rendered {
 		defs.push(`<clipPath id="${id}p"><path d="${panel}"/></clipPath>`);
 		if (effects) defs.push(`<filter id="${id}f">${effects}</filter>`);
 		layers.push(
-			`<g clip-path="url(#${id}p)"><image href="${esc(background.image)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="xMidYMid ${background.fit === 'contain' ? 'meet' : 'slice'}" opacity="${n(clamp(background.opacity, 0, 1))}"${effects ? ` filter="url(#${id}f)"` : ''}/></g>`
+			`<g clip-path="url(#${id}p)"><image href="${esc(picture)}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" preserveAspectRatio="xMidYMid ${background.fit === 'contain' ? 'meet' : 'slice'}" opacity="${n(clamp(background.opacity, 0, 1))}"${effects ? ` filter="url(#${id}f)"` : ''}/></g>`
 		);
 	}
 	if (edge) {
@@ -495,7 +498,7 @@ export function render(payload: string, design: Design, id = 'qr'): Rendered {
 	const rings = corners.map(([x, y, c]) => ringPath(x, y, eyes, c)).join('');
 	const pupils = corners.map(([x, y, c]) => pupilPath(x, y, eyes, c)).join('');
 	const bodyD = bodyPath(dark, [-reach, -reach, count + reach, count + reach], body);
-	const halo = background.image ? clamp(background.halo, 0, 1.5) : 0;
+	const halo = picture ? clamp(background.halo, 0, 1.5) : 0;
 	if (halo) {
 		const paper = hex(
 			background.paint.kind === 'solid' ? background.paint.color : background.paint.stops[0].color

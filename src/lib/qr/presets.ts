@@ -1,4 +1,11 @@
-import { MODULE_SHAPES, PUPIL_SHAPES, RING_SHAPES, defaultDesign, merge } from './design';
+import {
+	DEFAULT_PALETTE,
+	MODULE_SHAPES,
+	PUPIL_SHAPES,
+	RING_SHAPES,
+	defaultDesign,
+	merge
+} from './design';
 import { SILHOUETTES } from './silhouette';
 import type { DeepPartial, Design, Paint, Palette } from './design';
 
@@ -10,6 +17,7 @@ const theme = (name: string, paper: string, ink: string, accent: string, tint: s
 });
 
 export const THEMES = [
+	{ name: 'Default', palette: DEFAULT_PALETTE },
 	theme('Night ink', '#ffffff', '#1b1440', '#d8434a', '#e6e4f2'),
 	theme('Newsprint', '#ffffff', '#171717', '#5c5c5c', '#ededed'),
 	theme('Matcha', '#f4f9ee', '#24361f', '#4b7a34', '#d8eac6'),

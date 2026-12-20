@@ -24,7 +24,9 @@
 		<UploadSimpleIcon size={18} weight="duotone" />
 		{bg.image ? 'Replace image' : 'Upload an image'}
 	</button>
-	{#if bg.image}
+	{#if bg.image && bg.transparent}
+		<p class="text-xs text-muted">Your image is hidden while the background is transparent.</p>
+	{:else if bg.image}
 		<p class="text-xs text-muted">Drag on the canvas to move it while this panel is open.</p>
 		<Slider
 			label="Strength"

@@ -28,7 +28,14 @@
 		{#each paint.stops as stop, i (i)}
 			<div class="grid gap-1">
 				<Color label="Stop {i + 1}" bind:value={stop.color} />
-				<Slider label="Stop {i + 1} position" bind:value={stop.at} min={0} max={100} unit="%" />
+				<Slider
+					label="Stop {i + 1} position"
+					bind:value={stop.at}
+					min={0}
+					max={100}
+					unit="%"
+					initial={i === 0 ? 0 : i === paint.stops.length - 1 ? 100 : 50}
+				/>
 				{#if paint.stops.length > 2}
 					<button
 						type="button"

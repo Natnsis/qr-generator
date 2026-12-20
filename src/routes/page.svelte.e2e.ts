@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Layout changes land at once, so positions can be measured.
@@ -72,4 +73,86 @@ test('a shared link opens the same design', async ({ page, context }) => {
 	await other.goto(link);
 	await expect(other.getByLabel('Web address')).toHaveValue('shared.example');
 	await expect(other).toHaveURL('/');
+});
+
+test('a transparent background reaches the file', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByText('Scans well')).toBeVisible();
+	await page.getByRole('button', { name: 'Download', exact: true }).click();
+	const corner = async () => {
+		const file = page.waitForEvent('download');
+		await page.locator('#panel').getByRole('button', { name: 'Download', exact: true }).click();
+		const png = (await readFile(await (await file).path())).toString('base64');
+		return page.evaluate(async (data) => {
+			const image = new Image();
+			image.src = `data:image/png;base64,${data}`;
+			await image.decode();
+			const canvas = document.createElement('canvas');
+			const ctx = canvas.getContext('2d')!;
+			ctx.drawImage(image, 0, 0);
+			return ctx.getImageData(5, 5, 1, 1).data[3];
+		}, png);
+	};
+	expect(await corner()).toBe(255);
+	await page.getByRole('switch', { name: 'Transparent background' }).check();
+	expect(await corner()).toBe(0);
+	await expect(page.getByText('Scans well')).toBeVisible();
+});
+
+test('one slider or a whole panel can go back to its defaults', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByText('Scans well')).toBeVisible();
+	await page.getByRole('button', { name: 'Image', exact: true }).click();
+	await page.getByText('Icon', { exact: true }).click();
+	const size = page.getByLabel('Size, exact value');
+	const across = page.getByLabel('Across, exact value', { exact: true });
+	const reset = page.getByRole('button', { name: 'Reset Size', exact: true });
+	await expect(reset).toBeHidden();
+	for (const [field, value] of [
+		[size, '30'],
+		[across, '10']
+	] as const) {
+		await field.fill(value);
+		await field.press('Enter');
+	}
+	await reset.click();
+	await expect(size).toHaveValue('24');
+	await expect(across).toHaveValue('10');
+	await expect(reset).toBeHidden();
+	await page.getByRole('button', { name: 'Reset Centre image to defaults' }).click();
+	await expect(across).toHaveValue('0');
+	await expect(page.locator('[data-logo]')).toBeVisible();
+});
+
+test('resetting templates restores the form and keeps colours and the image', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByText('Scans well')).toBeVisible();
+	const code = page.getByRole('img', { name: /^QR code for/ }).locator('svg');
+	await page.getByRole('button', { name: 'Colours', exact: true }).click();
+	await page.getByRole('button', { name: 'Harbour' }).click();
+	await page.getByRole('button', { name: 'Image', exact: true }).click();
+	await page.getByText('Icon', { exact: true }).click();
+	await expect(page.locator('[data-logo]')).toBeVisible();
+	const original = await code.innerHTML();
+
+	await page.getByRole('button', { name: 'Templates', exact: true }).click();
+	for (const name of ['Side mark', 'Heart']) await page.getByRole('button', { name }).click();
+	await expect.poll(() => code.innerHTML()).not.toBe(original);
+	await page.getByRole('button', { name: 'Reset Templates to defaults' }).click();
+	await expect.poll(() => code.innerHTML()).toBe(original);
+});
+
+test('resetting colours returns to the black and white Default theme', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByText('Scans well')).toBeVisible();
+	const code = page.getByRole('img', { name: /^QR code for/ }).locator('svg');
+	await page.getByRole('button', { name: 'Colours', exact: true }).click();
+	const standard = page.getByRole('button', { name: /^Default/ });
+	await expect(standard).toHaveAttribute('aria-pressed', 'true');
+	await page.getByRole('button', { name: 'Paprika' }).click();
+	await expect(standard).toHaveAttribute('aria-pressed', 'false');
+	await page.getByRole('button', { name: 'Reset Colours to defaults' }).click();
+	await expect(standard).toHaveAttribute('aria-pressed', 'true');
+	const fills = new Set((await code.innerHTML()).match(/#[0-9a-f]{6}/g));
+	expect([...fills].sort()).toEqual(['#000000', '#ffffff']);
 });

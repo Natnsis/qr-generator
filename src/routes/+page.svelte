@@ -2,6 +2,7 @@
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick, type Component } from 'svelte';
+	import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon';
 	import ArrowUUpLeftIcon from 'phosphor-svelte/lib/ArrowUUpLeftIcon';
 	import ArrowUUpRightIcon from 'phosphor-svelte/lib/ArrowUUpRightIcon';
 	import DotsThreeCircleIcon from 'phosphor-svelte/lib/DotsThreeCircleIcon';
@@ -41,6 +42,16 @@
 		{ id: 'more', label: 'More', title: 'More', key: '8', icon: DotsThreeCircleIcon },
 		{ id: 'download', label: 'Download', title: 'Download', key: 'D', icon: DownloadSimpleIcon }
 	];
+
+	const RESETTABLE = new Set<Panel>([
+		'templates',
+		'color',
+		'shape',
+		'image',
+		'backdrop',
+		'frame',
+		'download'
+	]);
 
 	let winW = $state(1280);
 	let winH = $state(800);
@@ -362,7 +373,17 @@
 				: `bottom:-7px;left:${anchor.x - Math.max(8, (winW - 512) / 2) - 8}px`}
 		></span>
 		<div class="flex items-center justify-between px-5 pt-4 pb-2">
-			<h2 class="font-semibold">{tool.title}</h2>
+			<h2 class="mr-auto font-semibold">{tool.title}</h2>
+			{#if RESETTABLE.has(tool.id)}
+				<button
+					type="button"
+					class="mr-1 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-well hover:text-ink"
+					aria-label="Reset {tool.id === 'shape' ? editor.shapeTab : tool.title} to defaults"
+					onclick={() => editor.resetPanel(tool.id)}
+				>
+					<ArrowCounterClockwiseIcon size={16} /> Reset
+				</button>
+			{/if}
 			<button
 				type="button"
 				class="-mr-2 grid size-9 place-items-center rounded-full text-muted hover:bg-well hover:text-ink"

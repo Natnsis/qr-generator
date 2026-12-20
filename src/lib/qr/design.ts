@@ -25,6 +25,12 @@ export const PUPIL_SHAPES = ['rounded', 'leaf', 'diamond', 'star', 'dots'] as co
 
 /** The four colours a theme defines. Any colour in a design may link to one, as '@ink'. */
 export type Palette = { paper: string; ink: string; accent: string; tint: string };
+export const DEFAULT_PALETTE: Palette = {
+	paper: '#ffffff',
+	ink: '#000000',
+	accent: '#000000',
+	tint: '#e5e5e5'
+};
 export const TOKENS = ['paper', 'ink', 'accent', 'tint'] as const;
 
 export type Design = {
@@ -126,7 +132,7 @@ const solid = (color: string, second: string): Paint => ({
 
 export function defaultDesign(): Design {
 	return {
-		palette: { paper: '#ffffff', ink: '#1b1440', accent: '#d8434a', tint: '#e6e4f2' },
+		palette: { ...DEFAULT_PALETTE },
 		code: { level: 'auto', version: 0, mask: -1 },
 		body: {
 			shape: 'fluid',

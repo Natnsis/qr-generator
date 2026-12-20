@@ -7,6 +7,7 @@
 	import Choices from '#lib/ui/Choices.svelte';
 	import Group from '#lib/ui/Group.svelte';
 	import Slider from '#lib/ui/Slider.svelte';
+	import Switch from '#lib/ui/Switch.svelte';
 
 	const id = $props.id();
 	let list = $state('');
@@ -17,6 +18,7 @@
 			.map((l) => l.trim())
 			.filter(Boolean)
 	);
+	const opaque = $derived(editor.output.format === 'jpg' || editor.output.format === 'pdf');
 	const height = $derived(
 		editor.result.ok
 			? Math.round((editor.output.px * editor.result.ok.height) / editor.result.ok.width)
@@ -67,6 +69,15 @@
 		options={FORMATS.map((value) => ({ value, label: value.toUpperCase() }))}
 	/>
 	<p class="text-xs text-muted">{notes[editor.output.format]}</p>
+	<Switch
+		label="Transparent background"
+		hint={editor.design.background.transparent
+			? opaque
+				? `${editor.output.format.toUpperCase()} files are always filled with white. Use PNG, SVG or WebP.`
+				: 'Place it on a light, plain surface so it scans.'
+			: undefined}
+		bind:checked={editor.design.background.transparent}
+	/>
 	{#if editor.output.format !== 'svg'}
 		<Slider
 			label="Width"
