@@ -1,54 +1,31 @@
-# sv
+# QR generator
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A canvas for designing QR codes. No account, no server: everything happens in the browser.
 
-## Creating a project
+- **Content:** link, text, Wi-Fi, contact, email, call, SMS, WhatsApp, event, location, crypto
+- **Look:** templates, colour themes, module and corner shapes, outlines (circle, heart, shield and more), frames
+- **Pictures:** upload, paste, drop or photograph an image, then drag and resize it on the code; background images too
+- **Always scannable:** each change is read back by a real decoder, and "Fix it" repairs designs that fail
+- **Output:** PNG, SVG, JPG, WebP, PDF, clipboard, ZIP batches, editable links
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+## Develop
 
 ```sh
-# recreate this project
-npx sv@1.11.0 create --template minimal --types ts --add prettier eslint playwright="demo:yes" vitest="usages:component" tailwindcss="plugins:none" enhanced-img devtools="plugins:rolldown,vite,vitest" sveltekit-adapter="adapter:bun" --install npm ./
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+npm run test:unit   # renders every template in every theme and decodes it
 ```
 
-## Building
+`npm run build` and the end-to-end tests need [Bun](https://bun.com), because the project uses `adapter-bun`.
 
-To create a production version of your app:
+## Where things are
 
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
+| Path                       | What it does                                               |
+| -------------------------- | ---------------------------------------------------------- |
+| `src/lib/qr/design.ts`     | The design format. Colours like `@ink` link to the palette |
+| `src/lib/qr/render.ts`     | Turns content and a design into one SVG                    |
+| `src/lib/qr/presets.ts`    | Templates and themes; add new ones here                    |
+| `src/lib/qr/silhouette.ts` | Outline shapes                                             |
+| `src/lib/qr/repair.ts`     | The steps behind "Fix it"                                  |
+| `src/lib/editor.svelte.ts` | App state, undo, autosave                                  |
+| `src/lib/panels`           | One component per tool                                     |
