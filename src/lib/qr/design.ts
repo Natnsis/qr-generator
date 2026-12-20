@@ -1,3 +1,5 @@
+import type { Silhouette } from './silhouette';
+
 /** The complete description of a QR code's look. Everything here is plain JSON. */
 
 export type Stop = { color: string; at: number };
@@ -21,7 +23,12 @@ export const MODULE_SHAPES = [
 export const RING_SHAPES = ['rounded', 'leaf', 'drop', 'dots'] as const;
 export const PUPIL_SHAPES = ['rounded', 'leaf', 'diamond', 'star', 'dots'] as const;
 
+/** The four colours a theme defines. Any colour in a design may link to one, as '@ink'. */
+export type Palette = { paper: string; ink: string; accent: string; tint: string };
+export const TOKENS = ['paper', 'ink', 'accent', 'tint'] as const;
+
 export type Design = {
+	palette: Palette;
 	code: { level: 'auto' | 'L' | 'M' | 'Q' | 'H'; version: number; mask: number };
 	body: {
 		shape: (typeof MODULE_SHAPES)[number];
@@ -39,7 +46,31 @@ export type Design = {
 		ringColor: string;
 		pupilColor: string;
 	};
-	background: { transparent: boolean; paint: Paint; radius: number; margin: number };
+	silhouette: {
+		shape: Silhouette;
+		/** Clear space between the code and the decorative pattern around it. */
+		gap: number;
+		fill: boolean;
+		border: number;
+		borderColor: string;
+	};
+	background: {
+		transparent: boolean;
+		paint: Paint;
+		radius: number;
+		margin: number;
+		image: string;
+		ratio: number;
+		fit: 'cover' | 'contain';
+		zoom: number;
+		panX: number;
+		panY: number;
+		opacity: number;
+		blur: number;
+		gray: boolean;
+		/** Width of the background-coloured outline that lifts the code off a picture. */
+		halo: number;
+	};
 	logo: {
 		kind: 'none' | 'image' | 'icon' | 'text';
 		src: string;
@@ -95,31 +126,48 @@ const solid = (color: string, second: string): Paint => ({
 
 export function defaultDesign(): Design {
 	return {
+		palette: { paper: '#ffffff', ink: '#1b1440', accent: '#d8434a', tint: '#e6e4f2' },
 		code: { level: 'auto', version: 0, mask: -1 },
 		body: {
 			shape: 'fluid',
 			size: 1,
 			roundness: 0.8,
 			variation: 0,
-			paint: solid('#1b1440', '#d8434a')
+			paint: solid('@ink', '@accent')
 		},
 		eyes: {
 			ring: 'rounded',
 			ringRoundness: 0.5,
 			pupil: 'rounded',
 			pupilRoundness: 0.5,
-			customColor: false,
-			ringColor: '#1b1440',
-			pupilColor: '#d8434a'
+			customColor: true,
+			ringColor: '@ink',
+			pupilColor: '@accent'
 		},
-		background: { transparent: false, paint: solid('#ffffff', '#e6e4f2'), radius: 0, margin: 4 },
+		silhouette: { shape: 'square', gap: 2, fill: true, border: 0, borderColor: '@ink' },
+		background: {
+			transparent: false,
+			paint: solid('@paper', '@tint'),
+			radius: 0,
+			margin: 4,
+			image: '',
+			ratio: 1,
+			fit: 'cover',
+			zoom: 1,
+			panX: 0,
+			panY: 0,
+			opacity: 0.55,
+			blur: 0,
+			gray: false,
+			halo: 0.5
+		},
 		logo: {
 			kind: 'none',
 			src: '',
 			ratio: 1,
 			icon: 'link',
 			text: 'Hi',
-			ink: '#1b1440',
+			ink: '@ink',
 			size: 0.24,
 			x: 0,
 			y: 0,
@@ -131,10 +179,10 @@ export function defaultDesign(): Design {
 			panY: 0,
 			rotate: 0,
 			plate: true,
-			plateColor: '#ffffff',
+			plateColor: '@paper',
 			padding: 0.08,
 			border: 0,
-			borderColor: '#1b1440',
+			borderColor: '@ink',
 			clear: true,
 			gap: 0.5,
 			opacity: 1,
@@ -149,8 +197,8 @@ export function defaultDesign(): Design {
 			bold: true,
 			textSize: 3.5,
 			spacing: 0,
-			textColor: '#ffffff',
-			color: '#1b1440',
+			textColor: '@paper',
+			color: '@ink',
 			thickness: 1.5,
 			radius: 3
 		}
@@ -185,4 +233,20 @@ export function merge<T>(base: T, patch: unknown): T {
 	if (typeof base !== typeof patch) return base;
 	if (typeof patch === 'number' && !Number.isFinite(patch)) return base;
 	return patch as T;
+}
+
+/** Replaces palette links such as '@ink' with the palette's actual colours. */
+export function resolveColors(design: Design): Design {
+	const colour = (key: string) => key === 'color' || key === 'ink' || key.endsWith('Color');
+	const walk = (value: unknown, key = ''): unknown => {
+		if (typeof value === 'string') {
+			if (!colour(key) || value[0] !== '@') return value;
+			return design.palette[value.slice(1) as keyof Palette] ?? '#000000';
+		}
+		if (Array.isArray(value)) return value.map((v) => walk(v));
+		if (isRecord(value))
+			return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, k)]));
+		return value;
+	};
+	return { ...(walk(design) as Design), palette: design.palette };
 }
