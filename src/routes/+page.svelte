@@ -29,6 +29,7 @@
 	import Shape from '#lib/panels/Shape.svelte';
 	import Templates from '#lib/panels/Templates.svelte';
 	import Camera from '#lib/ui/Camera.svelte';
+	import Logo from '#lib/ui/Logo.svelte';
 	import Stage from '#lib/ui/Stage.svelte';
 
 	const TOOLS: { id: Panel; label: string; title: string; key: string; icon: Component }[] = [
@@ -230,7 +231,9 @@
 			: 'pb-24'}"
 >
 	<header class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:flex-nowrap sm:p-4">
-		<h1 class="text-base font-semibold whitespace-nowrap">QR generator</h1>
+		<h1 class="flex items-center gap-2.5 text-base font-semibold whitespace-nowrap">
+			<Logo /> QR generator
+		</h1>
 		<div
 			class="order-last flex w-full min-w-0 items-center rounded-full bg-surface p-1 shadow-float sm:order-none sm:mx-auto sm:max-w-md sm:flex-1"
 		>
