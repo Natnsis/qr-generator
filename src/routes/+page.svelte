@@ -2,6 +2,7 @@
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick, type Component } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import ArrowCounterClockwiseIcon from 'phosphor-svelte/lib/ArrowCounterClockwiseIcon';
 	import ArrowUUpLeftIcon from 'phosphor-svelte/lib/ArrowUUpLeftIcon';
 	import ArrowUUpRightIcon from 'phosphor-svelte/lib/ArrowUUpRightIcon';
@@ -63,9 +64,12 @@
 	let quick = $state<HTMLInputElement>();
 	let anchor = $state({ x: 0, y: 0 });
 
-	const wide = $derived(winW >= 1024);
+	const sideQuery = new MediaQuery(
+		'(min-width: 1024px), (orientation: landscape) and (min-width: 640px)'
+	);
+	const wide = $derived(sideQuery.current);
 	const tool = $derived(TOOLS.find((t) => t.id === editor.panel));
-	const panelTop = $derived(Math.max(16, Math.min(anchor.y - panelH / 2, winH - panelH - 16)));
+	const panelTop = $derived(Math.max(8, Math.min(anchor.y - panelH / 2, winH - panelH - 8)));
 	const type = $derived(editor.content.type);
 
 	onMount(() => {
@@ -222,20 +226,18 @@
 />
 
 <div
-	class="canvas fixed inset-0 flex flex-col overflow-hidden text-ink transition-[padding] duration-200 {wide
-		? editor.panel
-			? 'pr-[31rem]'
-			: 'pr-28'
-		: editor.panel
-			? 'pb-[calc(42dvh+5.25rem)]'
-			: 'pb-24'}"
+	class="canvas @container fixed inset-0 flex flex-col overflow-hidden text-ink transition-[padding] duration-200 {editor.panel
+		? 'side:pr-[31rem] stack:pb-[calc(46dvh+4.25rem+var(--edge))] short:side:pr-[27rem]'
+		: 'side:pr-28 stack:pb-[calc(4.25rem+var(--edge))] short:side:pr-20'}"
 >
-	<header class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 sm:flex-nowrap sm:p-4">
+	<header class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3 @xl:flex-nowrap @xl:p-4">
 		<h1 class="flex items-center gap-2.5 text-base font-semibold whitespace-nowrap">
 			<Logo /> QR generator
 		</h1>
 		<div
-			class="order-last flex w-full min-w-0 items-center rounded-full bg-surface p-1 shadow-float sm:order-none sm:mx-auto sm:max-w-md sm:flex-1"
+			class="order-last flex w-full min-w-0 items-center rounded-full bg-surface p-1 shadow-float @xl:order-none @xl:mx-auto @xl:max-w-md @xl:flex-1 {editor.panel
+				? '@max-xl:hidden'
+				: ''}"
 		>
 			<button
 				type="button"
@@ -272,7 +274,7 @@
 				</button>
 			{/if}
 		</div>
-		<div class="ml-auto flex rounded-full bg-surface p-1 shadow-float sm:ml-0">
+		<div class="ml-auto flex rounded-full bg-surface p-1 shadow-float @xl:ml-0">
 			<button
 				type="button"
 				class="grid size-9 place-items-center rounded-full hover:bg-well disabled:opacity-35"
@@ -297,7 +299,7 @@
 	</header>
 
 	<main
-		class="flex min-h-0 flex-1 flex-col items-stretch gap-1 px-6 pb-1 sm:gap-4 sm:px-10 sm:pb-5"
+		class="flex min-h-0 flex-1 flex-col items-stretch gap-1 px-4 pb-1 @xl:gap-4 @xl:px-10 @xl:pb-5"
 	>
 		<Stage />
 		<div class="flex min-h-9 items-center justify-center gap-3 text-sm" aria-live="polite">
@@ -305,7 +307,7 @@
 				{#if !editor.result.error}
 					<button
 						type="button"
-						class="text-muted underline underline-offset-2 hover:text-ink"
+						class="min-h-9 text-muted underline underline-offset-2 hover:text-ink"
 						onclick={() => (editor.panel = 'content')}
 					>
 						Add your content to finish the code
@@ -337,15 +339,15 @@
 <nav
 	bind:this={dock}
 	aria-label="Tools"
-	class="fixed z-20 flex rounded-full bg-surface p-1 shadow-float max-lg:bottom-3 max-lg:left-1/2 max-lg:max-w-[calc(100vw-1rem)] max-lg:-translate-x-1/2 sm:p-1.5 lg:top-1/2 lg:right-4 lg:max-h-[calc(100dvh-2rem)] lg:-translate-y-1/2 lg:flex-col lg:overflow-y-auto lg:rounded-panel"
+	class="fixed z-20 rounded-panel bg-surface p-1 shadow-float side:top-1/2 side:right-4 side:flex side:max-h-[calc(100dvh-1rem)] side:-translate-y-1/2 side:flex-col side:overflow-y-auto stack:inset-x-2 stack:bottom-(--edge) stack:grid stack:grid-cols-9 md:stack:inset-x-auto md:stack:left-1/2 md:stack:flex md:stack:-translate-x-1/2 md:stack:rounded-full md:stack:p-1.5 short:side:right-2"
 >
 	{#each TOOLS as { id, label, key, icon: Icon } (id)}
 		<button
 			type="button"
 			data-tool={id}
-			class="grid h-12 w-[2.35rem] shrink-0 place-items-center content-center gap-0.5 rounded-full text-xs sm:h-14 sm:w-[4.4rem] lg:rounded-[18px] {id ===
+			class="grid h-12 min-w-0 shrink-0 place-items-center content-center gap-0.5 rounded-[18px] text-xs side:h-14 side:w-[4.4rem] md:stack:h-14 md:stack:w-[4.4rem] md:stack:rounded-full short:side:h-9 short:side:w-11 {id ===
 			'download'
-				? 'bg-ink text-surface lg:mt-1'
+				? 'bg-ink text-surface side:mt-1'
 				: editor.panel === id
 					? 'bg-well text-ink'
 					: 'text-muted hover:bg-well hover:text-ink'}"
@@ -356,7 +358,7 @@
 			onclick={() => editor.toggle(id)}
 		>
 			<Icon size={23} weight="duotone" />
-			<span class="max-sm:hidden">{label}</span>
+			<span class="stack:max-md:hidden short:hidden">{label}</span>
 		</button>
 	{/each}
 </nav>
@@ -366,7 +368,7 @@
 		id="panel"
 		aria-label={tool.title}
 		bind:offsetHeight={panelH}
-		class="fixed z-10 flex flex-col rounded-panel bg-surface shadow-float max-lg:inset-x-2 max-lg:bottom-[5.25rem] max-lg:mx-auto max-lg:max-h-[42dvh] max-lg:max-w-lg lg:right-28 lg:max-h-[calc(100dvh-2rem)] lg:w-[23.5rem]"
+		class="fixed z-10 flex flex-col rounded-panel bg-surface shadow-float side:right-28 side:max-h-[calc(100dvh-1rem)] side:w-[23.5rem] stack:inset-x-2 stack:bottom-[calc(4.25rem+var(--edge))] stack:mx-auto stack:max-h-[46dvh] stack:max-w-lg md:stack:bottom-[calc(5.25rem+var(--edge))] short:side:right-[4.5rem]"
 		style:top={wide ? `${panelTop}px` : undefined}
 	>
 		<span
@@ -412,10 +414,7 @@
 
 <Camera />
 
-<div
-	class="pointer-events-none fixed inset-x-4 top-32 z-30 flex justify-center sm:top-20"
-	aria-live="polite"
->
+<div class="pointer-events-none fixed inset-x-4 top-16 z-30 flex justify-center" aria-live="polite">
 	{#if editor.notice}
 		<p
 			class="max-w-md rounded-card bg-ink px-4 py-2.5 text-center text-sm text-surface shadow-float"

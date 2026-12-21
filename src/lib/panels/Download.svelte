@@ -69,6 +69,22 @@
 		options={FORMATS.map((value) => ({ value, label: value.toUpperCase() }))}
 	/>
 	<p class="text-xs text-muted">{notes[editor.output.format]}</p>
+	{#if editor.ready && editor.scan === 'fail'}
+		<p class="text-sm text-alert">
+			This design did not scan in our test.
+			<button type="button" class="underline underline-offset-2" onclick={() => editor.fix()}>
+				Fix it
+			</button> before you share it.
+		</p>
+	{/if}
+	<div class="grid grid-cols-2 gap-2">
+		<button type="button" class="btn btn-main" onclick={() => editor.download()}>
+			<DownloadSimpleIcon size={18} weight="bold" /> Download
+		</button>
+		<button type="button" class="btn" onclick={() => editor.copyImage()}>
+			<CopyIcon size={18} weight="duotone" /> Copy image
+		</button>
+	</div>
 	<Switch
 		label="Transparent background"
 		hint={editor.design.background.transparent
@@ -104,22 +120,6 @@
 	<div class="grid gap-1">
 		<label for="{id}-name" class="text-sm">File name</label>
 		<input id="{id}-name" class="field" placeholder="qr-code" bind:value={editor.output.name} />
-	</div>
-	{#if editor.ready && editor.scan === 'fail'}
-		<p class="text-sm text-alert">
-			This design did not scan in our test.
-			<button type="button" class="underline underline-offset-2" onclick={() => editor.fix()}>
-				Fix it
-			</button> before you share it.
-		</p>
-	{/if}
-	<div class="grid grid-cols-2 gap-2">
-		<button type="button" class="btn btn-main" onclick={() => editor.download()}>
-			<DownloadSimpleIcon size={18} weight="bold" /> Download
-		</button>
-		<button type="button" class="btn" onclick={() => editor.copyImage()}>
-			<CopyIcon size={18} weight="duotone" /> Copy image
-		</button>
 	</div>
 </div>
 

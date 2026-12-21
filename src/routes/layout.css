@@ -1,5 +1,24 @@
 @import 'tailwindcss';
 
+/* Side: the code beside a tool rail. Stack: the code above a dock, on upright phones and tablets. */
+@custom-variant side {
+	@media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+		@slot;
+	}
+}
+@custom-variant stack {
+	@media not all and (min-width: 1024px) {
+		@media not all and (orientation: landscape) and (min-width: 640px) {
+			@slot;
+		}
+	}
+}
+@custom-variant short {
+	@media (max-height: 560px) {
+		@slot;
+	}
+}
+
 @theme {
 	--font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
 	--color-canvas: var(--canvas);
@@ -34,6 +53,8 @@
 	--alert: light-dark(#bd2f37, #ff8d91);
 	--good: light-dark(#1f7350, #74d3a6);
 	--warn: light-dark(#8a5300, #f0bd62);
+	/* Keeps the dock clear of the iPhone home bar. */
+	--edge: max(0.5rem, env(safe-area-inset-bottom));
 }
 :root[data-theme='light'] {
 	color-scheme: light;
@@ -64,6 +85,17 @@
 	textarea::placeholder {
 		color: var(--muted);
 		opacity: 1;
+	}
+}
+
+@layer base {
+	/* Phones zoom into fields with text under 16px. */
+	@media (pointer: coarse) {
+		input,
+		select,
+		textarea {
+			font-size: max(16px, 1em) !important;
+		}
 	}
 }
 

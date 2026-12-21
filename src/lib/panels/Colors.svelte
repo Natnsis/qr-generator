@@ -15,7 +15,7 @@
 
 {#snippet swatch(color: string, label: string)}
 	<span
-		class="size-6 rounded-md shadow-[inset_0_0_0_1px_rgb(128_128_150/0.4)]"
+		class="size-5 shrink-0 rounded-md shadow-[inset_0_0_0_1px_rgb(128_128_150/0.4)] sm:size-6"
 		style:background={color}
 		title={label}
 	></span>
@@ -32,16 +32,18 @@
 />
 
 {#if tab === 'themes'}
-	<div class="mt-3 grid grid-cols-2 gap-2">
+	<div class="mt-3 grid grid-cols-2 gap-2 max-[340px]:grid-cols-1">
 		{#each THEMES as t (t.name)}
 			<button
 				type="button"
-				class="rounded-card bg-raised p-3 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_2px_var(--muted)] aria-pressed:shadow-[inset_0_0_0_2px_var(--ink)]"
+				class="min-w-0 rounded-card bg-raised p-3 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_2px_var(--muted)] aria-pressed:shadow-[inset_0_0_0_2px_var(--ink)]"
 				aria-pressed={active(t.palette)}
 				onclick={() => (editor.design.palette = { ...t.palette })}
 			>
-				<span class="mb-2 block text-sm font-medium">{t.name}</span>
-				<span class="flex gap-4 border-t border-dotted border-line pt-2 text-xs text-muted">
+				<span class="mb-2 block truncate text-sm font-medium">{t.name}</span>
+				<span
+					class="flex flex-wrap gap-x-4 gap-y-2 border-t border-dotted border-line pt-2 text-xs text-muted"
+				>
 					<span class="grid gap-1">
 						Background
 						<span class="flex gap-1">

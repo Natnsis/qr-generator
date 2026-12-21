@@ -61,7 +61,7 @@
 				max={max * scale}
 				step={step * scale}
 				onchange={commit}
-				class="w-14 rounded-md bg-transparent px-1 py-0.5 text-right text-ink hover:bg-well focus:bg-well"
+				class="w-14 rounded-md bg-transparent px-1 py-0.5 text-right text-ink hover:bg-well focus:bg-well pointer-coarse:w-16"
 			/>
 			<span class="w-5 pl-0.5">{unit}</span>
 		</span>

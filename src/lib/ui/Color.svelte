@@ -31,12 +31,12 @@
 
 <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1">
 	<span class="text-sm">{label}</span>
-	<div class="flex items-center gap-1.5">
+	<div class="flex flex-wrap items-center gap-1.5">
 		{#if linkable}
 			{#each TOKENS as token (token)}
 				<button
 					type="button"
-					class="size-6 rounded-md shadow-[inset_0_0_0_1px_rgb(128_128_150/0.45)] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-ink"
+					class="size-6 shrink-0 rounded-md shadow-[inset_0_0_0_1px_rgb(128_128_150/0.45)] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-ink pointer-coarse:size-7"
 					style:background={editor.design.palette[token]}
 					aria-label="{label}: use palette {names[token]}"
 					title={names[token]}
@@ -56,7 +56,7 @@
 				title="Pick any colour"
 				value={color}
 				oninput={(e) => (value = e.currentTarget.value)}
-				class="size-6 cursor-pointer"
+				class="size-6 cursor-pointer pointer-coarse:size-7"
 			/>
 			<input
 				type="text"
@@ -65,7 +65,7 @@
 				maxlength="7"
 				spellcheck="false"
 				onchange={typed}
-				class="w-[4.1rem] bg-transparent text-xs"
+				class="h-7 w-[4.25rem] bg-transparent text-xs pointer-coarse:w-[5.25rem]"
 			/>
 		</span>
 	</div>

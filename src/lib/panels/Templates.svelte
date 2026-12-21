@@ -30,7 +30,7 @@
 {/snippet}
 
 <div class="mb-3 flex items-center justify-between gap-3">
-	<p class="text-sm text-muted">Pick a form. Your colours and pictures stay.</p>
+	<p class="text-sm text-muted">Your colours and pictures stay.</p>
 	<button type="button" class="btn shrink-0" onclick={() => editor.shuffle()}>
 		<ShuffleIcon size={18} weight="duotone" /> Shuffle
 	</button>
